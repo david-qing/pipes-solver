@@ -1,12 +1,11 @@
 package main
 
 type Pipe byte
-
-const NULL_PIPE = Pipe(0)
-
 type PackedPipe byte
 type PackedPipes []byte
-type PipeDirection int
+type PipeDirection uint8
+
+const NULL_PIPE = Pipe(0)
 
 const (
 	Right PipeDirection = iota
@@ -33,6 +32,15 @@ func (packed_pipes PackedPipes) get(i int) Pipe {
 		return fetch_byte.fetchUpper()
 	} else {
 		return fetch_byte.fetchLower()
+	}
+}
+
+func (packed_pipes PackedPipes) set(i int, pipe Pipe) {
+	byte_index := i / 2
+	if i%2 == 0 {
+		packed_pipes[byte_index] = byte(pipe<<4) | byte((packed_pipes[byte_index] & 0xF))
+	} else {
+		packed_pipes[byte_index] = byte(packed_pipes[byte_index]<<4) | byte((pipe & 0xF))
 	}
 }
 

@@ -7,9 +7,9 @@ import (
 )
 
 func solve(board Board) {
-	startTime := time.Now()
+	start := time.Now()
 	printBoard(board)
-	fmt.Println("elapsed time:", time.Since(startTime))
+	fmt.Println("solving elapsed time:", time.Since(start))
 }
 
 func isSolved(board Board) bool {
@@ -62,6 +62,15 @@ func (board Board) get(row int, col int) Pipe {
 		return NULL_PIPE
 	}
 	return board.pipes.get(row*board.width + col)
+}
+
+func (board Board) rotate(row int, col int, numRotations int) error {
+	pipe := board.get(row, col)
+	if pipe == NULL_PIPE {
+		return errors.New("index out of bounds")
+	}
+	pipe = (pipe << numRotations) | (pipe >> (-numRotations & 0xF))
+	return nil
 }
 
 func (board Board) checkValid(row int, col int) (bool, error) {
